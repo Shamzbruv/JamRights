@@ -1,0 +1,9 @@
+/* src/App.css */
+/* Minimal full-screen layout reset replacing Vite defaults */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Everything else is handled by index.css */
