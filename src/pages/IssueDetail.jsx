@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, ShieldAlert, MessageCircle, FileCheck, CheckCircle, Scale, ChevronRight, Loader2 } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { Chatbot } from '../components/Chatbot';
+import { motion as Motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { getIssueById, getCategoryByIssueId } from '../data/legalCategories';
 
@@ -78,19 +77,19 @@ export default function IssueDetail() {
             <div className="flex flex-col-reverse lg:flex-row gap-8 lg:gap-12 items-start lg:mt-4">
 
                 {/* Main Content Area: Legal Case Brief */}
-                <motion.div 
+                <Motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="flex-1 w-full lg:w-2/3"
                 >
                     <div className="mb-10 lg:mb-12">
                         <div className="flex items-center gap-3 mb-4 flex-wrap">
-                            <span className="status-chip border-green/30 text-green bg-green/10 flex items-center gap-1.5"><ShieldAlert size={14}/> Verified Intelligence</span>
-                            {issue.isUrgent && <span className="status-chip urgent shadow-glow-danger font-bold flex items-center gap-1.5"><Scale size={14}/> Time-Sensitive</span>}
+                            <span className="status-chip border-green/30 text-green bg-green/10 flex items-center gap-1.5"><ShieldAlert size={14}/> General legal information</span>
+                            {(issue.is_urgent ?? issue.isUrgent) && <span className="status-chip urgent shadow-glow-danger font-bold flex items-center gap-1.5"><Scale size={14}/> Time-Sensitive</span>}
                         </div>
                         <h1 className="text-4xl lg:text-5xl font-extrabold mb-4 tracking-tight">{issue.title}</h1>
                         <p className="text-tertiary font-medium text-sm flex items-center gap-2">
-                            <CheckCircle size={14} className="text-green" /> Last verified: March 2026. For informational purposes only.
+                            <CheckCircle size={14} className="text-green" /> Confirm current procedures with the relevant office or a Jamaican attorney.
                         </p>
                     </div>
 
@@ -130,35 +129,33 @@ export default function IssueDetail() {
                             ))}
                         </div>
                     </div>
-                </motion.div>
+                </Motion.div>
 
                 {/* Action Sidebar */}
-                <motion.div 
+                <Motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.2 }}
                     className="w-full lg:w-1/3 flex flex-col gap-6 lg:sticky lg:top-[120px]"
                 >
-                    <Chatbot issueSlug={id} categorySlug={issue.category_id} issueTitle={issue.title} />
-
                     <div className="glass-card--strong p-6 md:p-8 relative overflow-hidden group">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-gold/10 blur-[40px] rounded-full pointer-events-none transition-all duration-500 group-hover:bg-gold/20"></div>
                         <h3 className="text-xl font-bold mb-4 flex items-center gap-3 relative z-10 text-white">
                             <MessageCircle size={22} className="text-gold shrink-0" /> Consult a Lawyer
                         </h3>
-                        <p className="text-sm text-secondary mb-8 leading-relaxed relative z-10">Complex legal matters require professional representation. Browse vetted Jamaican attorneys available to take your case.</p>
+                        <p className="text-sm text-secondary mb-8 leading-relaxed relative z-10">Complex legal matters require professional representation. Check the General Legal Council register or contact the Legal Aid Council.</p>
                         <Link to="/directory" className="premium-button premium-button--gold w-full flex justify-center py-4 relative z-10 shadow-glow-gold rounded-xl">
-                            Find Representation
+                            Find legal help
                         </Link>
                     </div>
 
                     <div className="glass-card p-6 md:p-8 hover:bg-white/5 transition-colors">
                         <h3 className="text-xl font-bold mb-4 flex items-center gap-3 text-white">
-                            <ShieldAlert size={22} className="text-green shrink-0" /> Free Case Triage
+                            <ShieldAlert size={22} className="text-green shrink-0" /> Prepare your matter
                         </h3>
-                        <p className="text-sm text-secondary mb-8 leading-relaxed">Unsure where you stand? Take our interactive diagnostic to assess the strength and urgency of your situation.</p>
-                        <Link to="/triage" className="premium-button premium-button--ghost w-full flex justify-center py-4 border border-solid border-green/30 text-green hover:bg-green/10 font-semibold rounded-xl">
-                            Start Diagnostic Check
+                        <p className="text-sm text-secondary mb-8 leading-relaxed">Record key dates and make a list of documents and questions to bring to an attorney.</p>
+                        <Link to="/matters/new" className="premium-button premium-button--ghost w-full flex justify-center py-4 border border-solid border-green/30 text-green hover:bg-green/10 font-semibold rounded-xl">
+                            Start a matter
                         </Link>
                     </div>
 
@@ -177,7 +174,7 @@ export default function IssueDetail() {
                             ))}
                         </div>
                     </div>
-                </motion.div>
+                </Motion.div>
 
             </div>
         </div>

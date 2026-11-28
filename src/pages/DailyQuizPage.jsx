@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Loader2, ArrowLeft, Award, CheckCircle, XCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -118,13 +118,13 @@ export default function DailyQuizPage() {
                 <h1 className="text-4xl font-extrabold mb-4 tracking-tight">Daily Legal Challenge</h1>
                 <p className="text-tertiary">Date: {currentDate} • {questions.length} Questions</p>
                 {result && (
-                    <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 inline-block bg-gold/10 border border-gold/30 rounded-2xl p-6 shadow-glow-gold">
+                    <Motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 inline-block bg-gold/10 border border-gold/30 rounded-2xl p-6 shadow-glow-gold">
                         <h2 className="text-3xl font-bold text-gold flex items-center gap-3 justify-center mb-2">
                             <Award size={28} /> {result.total_earned} Points Earned!
                         </h2>
                         <p className="text-white text-lg">You got {result.correct_count} out of {questions.length} correct.</p>
                         {result.bonus_awarded > 0 && <p className="text-green text-sm font-bold mt-2">+{result.bonus_awarded} Flawless Bonus!</p>}
-                    </motion.div>
+                    </Motion.div>
                 )}
             </div>
 

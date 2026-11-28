@@ -1,16 +1,20 @@
-# React + Vite
+# JamRights
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+JamRights helps people in Jamaica organize a legal matter, record important dates and find official legal resources. The Vite and React application runs on the web and is packaged for iOS and Android with Capacitor.
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+1. Install Node 22.12 or later and run `npm ci`.
+2. Copy `.env.example` to `.env.local` and supply the Supabase URL and browser-safe anonymous key. Use a development project for testing. Never put a server credential in a `VITE_*` variable.
+3. Apply the migrations in `supabase/migrations` to the development project. Enable email authentication and, if used, configure the Google provider. Allow the web origin and its matter routes in the Supabase Auth redirect allow list.
+4. Run `npm run dev`. Use `npm run lint` and `npm run build` before shipping. A local Supabase instance can run the matter authorization tests with `supabase test db`.
 
-## React Compiler
+## Deployment
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Apply `20261128010000_08_private_matters.sql` to the linked Supabase project before publishing the new frontend. The workspace loads and saves real account data and shows an error if the table cannot be reached. Configure the web host to serve `index.html` for React Router paths such as `/matters/new` and `/matters/:id`.
 
-## Expanding the ESLint configuration
+Deploy the updated `jamrights-api` Edge Function to disable legacy legal chat and remove the old embedding backfill action from the running API. Rotate any WiPay credentials committed in the original prototype and any Hugging Face token that was previously built into a deployed client. The source cleanup leaves earlier Git revisions and existing builds in place.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Matter data
+
+A matter stores the owner's summary, evidence notes, a date entered by the user, and open or closed status. Supabase row-level security enforces owner-only reads and writes. The workspace uses a revision column to detect concurrent edits. Legal resource links are available before sign-in. The website does not collect evidence files or initiate consultations or payments.
