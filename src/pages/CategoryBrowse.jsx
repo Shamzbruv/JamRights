@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, FileText, Scale, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { legalCategories } from '../data/legalCategories';
 
 export default function CategoryBrowse() {
@@ -91,14 +91,14 @@ export default function CategoryBrowse() {
                         <p className="text-secondary text-lg max-w-3xl leading-relaxed">{data.desc}</p>
                     </div>
 
-                    <motion.div 
+                    <Motion.div
                         variants={containerVariants}
                         initial="hidden"
                         animate="show"
                         className="grid grid-cols-1 md:grid-cols-2 gap-6"
                     >
                         {data.issues.map((issue) => (
-                            <motion.div variants={itemVariants} key={issue.id} className="h-full">
+                            <Motion.div variants={itemVariants} key={issue.id} className="h-full">
                                 <div className="glass-card flex flex-col justify-between h-full p-6 relative overflow-hidden group">
                                     {issue.isUrgent && (
                                         <div className="absolute top-0 left-0 w-1 h-full bg-danger"></div>
@@ -121,20 +121,20 @@ export default function CategoryBrowse() {
                                         <Link to={`/issue/${issue.slug || issue.id}`} className="premium-button premium-button--ghost border border-solid border-white/10 flex-1 text-sm bg-white/5 hover:bg-white/10">
                                             <FileText size={16} /> Read Rights
                                         </Link>
-                                        <Link to="/triage" className="premium-button premium-button--green flex-1 text-sm">
+                                        <Link to="/matters/new" className="premium-button premium-button--green flex-1 text-sm">
                                             <Scale size={16} /> Get Help
                                         </Link>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </Motion.div>
                         ))}
-                    </motion.div>
+                    </Motion.div>
                 </div>
             ))}
             </>
             )}
 
-            <motion.div 
+            <Motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
@@ -143,18 +143,18 @@ export default function CategoryBrowse() {
                 <div className="relative z-10">
                     <h3 className="text-2xl font-bold mb-3">Don't see your issue listed?</h3>
                     <p className="text-secondary mb-8 max-w-2xl mx-auto text-lg">
-                        Take our interactive triage questionnaire to diagnose your situation, or consult with a verified attorney directly.
+                        Start a matter to organize your notes, or go directly to official sources for legal help.
                     </p>
                     <div className="flex flex-col sm:flex-row justify-center gap-4">
-                        <Link to="/triage" className="premium-button premium-button--gold py-3 px-8 text-base shadow-glow-gold">
-                            Start Diagnostics
+                        <Link to="/matters/new" className="premium-button premium-button--gold py-3 px-8 text-base shadow-glow-gold">
+                            Start a matter
                         </Link>
                         <Link to="/directory" className="premium-button premium-button--ghost border border-solid border-white/20 py-3 px-8 text-base">
                             Find a Lawyer
                         </Link>
                     </div>
                 </div>
-            </motion.div>
+            </Motion.div>
         </div>
     );
 }

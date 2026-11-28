@@ -292,7 +292,7 @@ export const getIssueById = (issueId) => {
 };
 
 export const getCategoryByIssueId = (issueId) => {
-    return Object.entries(legalCategories).find(([catId, cat]) => 
+    return Object.entries(legalCategories).find(([, cat]) =>
         cat.issues.some(issue => issue.id === issueId)
     )?.[0];
 };

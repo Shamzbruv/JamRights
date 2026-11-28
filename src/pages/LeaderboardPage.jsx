@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Loader2, ArrowLeft, Trophy, Medal } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -66,7 +66,7 @@ export default function LeaderboardPage() {
             ) : (
                 <div className="flex flex-col gap-4">
                     {leaders.map((leader, index) => (
-                        <motion.div 
+                        <Motion.div
                             key={index}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -92,7 +92,7 @@ export default function LeaderboardPage() {
                                 </span>
                                 <span className="text-sm font-semibold text-secondary ml-2 uppercase">pts</span>
                             </div>
-                        </motion.div>
+                        </Motion.div>
                     ))}
                 </div>
             )}
