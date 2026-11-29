@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Scale } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { authCallbackUrl } from '../lib/authRedirect';
 
 export default function Auth({ returnTo }) {
   const [registering, setRegistering] = useState(false);
@@ -19,7 +20,7 @@ export default function Auth({ returnTo }) {
       const result = registering
         ? await supabase.auth.signUp({
           ...credentials,
-          options: { emailRedirectTo: new URL(returnTo, window.location.origin).href },
+          options: { emailRedirectTo: authCallbackUrl(returnTo) },
         })
         : await supabase.auth.signInWithPassword(credentials);
       if (result.error) throw result.error;
@@ -37,7 +38,7 @@ export default function Auth({ returnTo }) {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: new URL(returnTo, window.location.origin).href },
+        options: { redirectTo: authCallbackUrl(returnTo) },
       });
       if (error) throw error;
     } catch (error) {

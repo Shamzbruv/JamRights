@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 export default function LeaderboardPage() {
     const [leaders, setLeaders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         const fetchLeaderboard = async () => {
@@ -22,8 +23,8 @@ export default function LeaderboardPage() {
                 if (data?.leaderboard) {
                     setLeaders(data.leaderboard);
                 }
-            } catch (err) {
-                console.error("Error fetching leaderboard:", err);
+            } catch {
+                setFailed(true);
             } finally {
                 setIsLoading(false);
             }
@@ -59,6 +60,8 @@ export default function LeaderboardPage() {
                     <Loader2 className="w-10 h-10 animate-spin mb-4" />
                     <p className="font-semibold tracking-wider text-sm uppercase">Loading Rankings...</p>
                 </div>
+            ) : failed ? (
+                <p role="alert">The leaderboard couldn’t load. Reload the page to try again.</p>
             ) : leaders.length === 0 ? (
                 <div className="text-center p-10 bg-black/30 border border-white/5 rounded-2xl">
                     <p className="text-secondary">No one has placed on the leaderboard yet. Be the first!</p>
