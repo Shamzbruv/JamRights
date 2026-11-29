@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Building2, Handshake, Scale } from 'lucide-react';
 import { useAuth } from '../context/AuthProvider';
 
 const resources = [
   {
+    id: 'attorneys',
     title: 'General Legal Council',
     purpose: 'Check an attorney’s practising status',
     description: 'Search the Council’s current practising attorneys register by name or attorney number.',
@@ -12,6 +14,7 @@ const resources = [
     icon: Scale,
   },
   {
+    id: 'legal-aid',
     title: 'Legal Aid Council',
     purpose: 'Ask about legal aid',
     description: 'Find contact details for the Council and legal aid clinics in Kingston and Montego Bay. Ask which services you may qualify for.',
@@ -20,6 +23,7 @@ const resources = [
     icon: Handshake,
   },
   {
+    id: 'court-forms',
     title: 'Supreme Court of Jamaica',
     purpose: 'Find court forms and registry information',
     description: 'Use the court’s website to locate published forms or confirm the appropriate registry for a court notice.',
@@ -32,6 +36,10 @@ const resources = [
 
 export default function LawyerDirectory() {
   const { user } = useAuth();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
   return (
     <div className="jr-width jr-workspace">
       <Link className="jr-back" to="/">{user ? '← My workspace' : '← JamRights'}</Link>
@@ -40,10 +48,10 @@ export default function LawyerDirectory() {
         <p>Go directly to the institutions that publish attorney records, legal aid contacts and court forms.</p>
       </header>
       <div className="jr-resource-grid">
-        {resources.map(({ title, purpose, description, href, action, secondary, icon }) => {
+        {resources.map(({ id, title, purpose, description, href, action, secondary, icon }) => {
           const Icon = icon;
           return (
-            <article className="jr-card jr-resource-card" key={title}>
+            <article className="jr-card jr-resource-card" key={id} id={id}>
               <Icon size={25} aria-hidden="true" />
               <p className="jr-kicker">{title}</p>
               <h2>{purpose}</h2>

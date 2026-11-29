@@ -1,13 +1,19 @@
 import { Link } from 'react-router-dom';
-import { Scale } from 'lucide-react';
+import Brand from './Brand';
 
 export default function Footer() {
   return (
     <footer className="jr-footer">
-      <div className="jr-width">
-        <Link to="/" className="jr-brand"><span><Scale size={18} aria-hidden="true" /></span> JamRights</Link>
-        <p>General legal information for Jamaica. For advice on your situation, speak with a Jamaican attorney.</p>
-        <Link className="jr-text-link" to="/directory">Official legal resources</Link>
+      <div className="jr-width jr-footer-inner">
+        <div>
+          <Brand />
+          <p>General legal information for Jamaica. Speak with a Jamaican attorney for advice about your situation.</p>
+        </div>
+        <nav aria-label="Footer navigation">
+          <Link to="/categories">Legal guides</Link>
+          <Link to="/directory">Official resources</Link>
+          <Link to="/matters/new">Start a matter</Link>
+        </nav>
       </div>
     </footer>
   );

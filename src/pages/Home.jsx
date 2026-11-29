@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, FolderOpen, Plus, Scale, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, BookOpen, FolderOpen, Plus, Scale } from 'lucide-react';
+import LibrarySearch from '../features/library/LibrarySearch';
 import { useAuth } from '../context/AuthProvider';
 import { formatMatterDate, matterCategories, matterStatuses } from '../features/matters/matterFields';
 import { listMatters } from '../features/matters/mattersApi';
@@ -79,14 +80,6 @@ function MatterList({ userId }) {
 
 export default function Home() {
   const { user } = useAuth();
-  const [search, setSearch] = useState('');
-  const navigate = useNavigate();
-
-  function searchTopics(event) {
-    event.preventDefault();
-    if (search.trim()) navigate(`/categories?q=${encodeURIComponent(search.trim())}`);
-  }
-
   return (
     <div className="jr-width jr-workspace">
       <section className="jr-dashboard-hero">
@@ -106,10 +99,7 @@ export default function Home() {
           <section className="jr-card">
             <BookOpen size={23} aria-hidden="true" />
             <h2>Explore legal topics</h2>
-            <form onSubmit={searchTopics} className="jr-topic-search">
-              <input aria-label="Search legal topics" placeholder="e.g. Rent, wages, custody" value={search} onChange={(event) => setSearch(event.target.value)} required />
-              <button type="submit" aria-label="Search"><Search size={19} aria-hidden="true" /></button>
-            </form>
+            <LibrarySearch />
             <Link className="jr-text-link" to="/categories">Browse the library <ArrowRight size={16} aria-hidden="true" /></Link>
           </section>
           <section className="jr-card">

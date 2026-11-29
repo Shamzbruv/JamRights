@@ -11,27 +11,24 @@ export default function DailyQuizPage() {
     const [answers, setAnswers] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [result, setResult] = useState(null);
+    const [feedback, setFeedback] = useState('');
 
     useEffect(() => {
         const fetchQuiz = async () => {
             setIsLoading(true);
             try {
-                // Determine local jamaica date (fallback logic if standard offset doesn't hit server exactly)
-                const dateObj = new Date(new Date().toLocaleString("en-US", {timeZone: "America/Jamaica"}));
-                const localDate = dateObj.toISOString().split('T')[0];
-                setCurrentDate(localDate);
-
                 const { data, error } = await supabase.functions.invoke('jamrights-api', {
                     method: 'POST',
-                    body: { action: 'quiz_daily', date: localDate }
+                    body: { action: 'quiz_daily' }
                 });
 
                 if (error) throw error;
                 if (data?.questions) {
                     setQuestions(data.questions);
+                    setCurrentDate(data.date);
                 }
-            } catch (err) {
-                console.error("Error fetching quiz:", err);
+            } catch {
+                setFeedback("The quiz couldn’t load. Reload the page to try again.");
             } finally {
                 setIsLoading(false);
             }
@@ -49,11 +46,12 @@ export default function DailyQuizPage() {
 
     const handleSubmit = async () => {
         if (Object.keys(answers).length !== questions.length) {
-            alert("Please answer all questions before submitting.");
+            setFeedback("Answer all questions before submitting.");
             return;
         }
 
         setIsSubmitting(true);
+        setFeedback('');
         try {
             const formattedAnswers = Object.entries(answers).map(([qId, opt]) => ({
                 question_id: qId,
@@ -72,12 +70,8 @@ export default function DailyQuizPage() {
             if (error) throw error;
             setResult(data.results);
             
-            // To show explanations, we need the correct answers (returned by API ideally)
-            // But we don't have explanations from the server yet.
-            // A more complete implementation would return the full result object with correct_option.
-        } catch (err) {
-            console.error("Submission failed:", err);
-            alert("Couldn't submit the quiz. You might have already taken it today!");
+        } catch {
+            setFeedback("Your quiz could not be submitted. Try again, or reload the page if a new day has started.");
         } finally {
             setIsSubmitting(false);
         }
@@ -91,6 +85,8 @@ export default function DailyQuizPage() {
             </div>
         );
     }
+
+    if (feedback && questions.length === 0) return <p role="alert" className="jr-width jr-workspace">{feedback}</p>;
 
     if (questions.length === 0) {
         return (
@@ -117,6 +113,8 @@ export default function DailyQuizPage() {
             <div className="text-center mb-10">
                 <h1 className="text-4xl font-extrabold mb-4 tracking-tight">Daily Legal Challenge</h1>
                 <p className="text-tertiary">Date: {currentDate} • {questions.length} Questions</p>
+                {feedback && <p role="alert">{feedback}</p>}
+                {result?.already_submitted && <p>Your earlier score for today is shown below.</p>}
                 {result && (
                     <Motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 inline-block bg-gold/10 border border-gold/30 rounded-2xl p-6 shadow-glow-gold">
                         <h2 className="text-3xl font-bold text-gold flex items-center gap-3 justify-center mb-2">
