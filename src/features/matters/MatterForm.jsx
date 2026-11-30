@@ -66,7 +66,7 @@ export default function MatterForm({ initialMatter, editing = false, busy, onSav
         <p className="jr-small">Use only the details you need. Leave out ID numbers, passwords and financial account numbers.</p>
         <div className="jr-actions">
           <button type="submit" className="jr-button" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Create matter'}</button>
-          <Link to="/" className="jr-button jr-button--outline">{editing ? 'Back to workspace' : 'Cancel'}</Link>
+          <Link to="/workspace" className="jr-button jr-button--outline">{editing ? 'Back to workspace' : 'Cancel'}</Link>
         </div>
       </fieldset>
     </form>

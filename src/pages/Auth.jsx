@@ -53,7 +53,7 @@ export default function Auth({ returnTo }) {
       <div className="jr-card">
         <Scale size={28} aria-hidden="true" />
         <h1>{registering ? 'Create your account' : 'Sign in to JamRights'}</h1>
-        <p>Open your workspace and access your saved matters.</p>
+        <p>Join the discussion and access your private workspace.</p>
         {feedback && <p className={feedback.error ? 'jr-notice' : 'jr-notice jr-notice--success'} role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
         <form className="jr-form" onSubmit={authenticate}>
           <fieldset disabled={busy}>

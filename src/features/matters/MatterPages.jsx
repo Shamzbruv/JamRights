@@ -9,7 +9,7 @@ import { createMatter, deleteMatter, getMatter, updateMatter } from './mattersAp
 function MatterLayout({ heading, children }) {
   return (
     <div className="jr-width jr-workspace">
-      <Link className="jr-back" to="/"><ArrowLeft size={17} /> My workspace</Link>
+      <Link className="jr-back" to="/workspace"><ArrowLeft size={17} /> My workspace</Link>
       <header className="jr-page-header"><h1>{heading}</h1></header>
       <div className="jr-editor">
         <div>{children}</div>
@@ -76,7 +76,7 @@ function MatterEditor({ initialMatter, userId }) {
     try {
       if (nextAction === 'delete') {
         if (await deleteMatter(matter, userId)) {
-          navigate('/', { replace: true });
+          navigate('/workspace', { replace: true });
           return;
         }
       } else {

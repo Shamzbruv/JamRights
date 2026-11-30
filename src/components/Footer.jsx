@@ -12,7 +12,8 @@ export default function Footer() {
         <nav aria-label="Footer navigation">
           <Link to="/categories">Legal guides</Link>
           <Link to="/directory">Official resources</Link>
-          <Link to="/matters/new">Start a matter</Link>
+          <Link to="/about">About JamRights</Link>
+          <Link to="/daily-quiz">Daily quiz</Link>
         </nav>
       </div>
     </footer>

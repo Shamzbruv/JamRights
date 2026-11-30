@@ -18,3 +18,19 @@ Deploy the `jamrights-api` Edge Function for the daily quiz and leaderboard. It 
 ## Matter data
 
 A matter stores the owner's summary, evidence notes, a date entered by the user, and open or closed status. Supabase row-level security enforces owner-only reads and writes. The workspace uses a revision column to detect concurrent edits. Legal resource links are available before sign-in. The website does not collect evidence files or initiate consultations or payments.
+
+## Community operations
+
+The homepage is the public discussion feed. Signed-in members can post under a nickname, like, comment, report content and remove their own posts or comments. Private matter notes remain in My workspace. Removing a discussion also removes its comments, requests and messages.
+
+Lawyers apply from the Lawyer desk. A trusted project operator assigns moderator access in the Supabase SQL Editor using the confirmed JamRights account ID of the person responsible for moderation:
+
+```sql
+insert into jr_discussion.staff (owner_id)
+values ('<confirmed-moderator-account-uuid>')
+on conflict do nothing;
+```
+
+Moderators use `/discussion/moderation` to review reports and applications. Confirm the applicant’s identity independently and check current practising status through the [General Legal Council register](https://www.generallegalcouncil.org/attorneys/practising-attorneys/) before clicking Approve. Verification expires after 90 days or at the end of the calendar year, whichever comes first. A discussion author must invite contact and accept an individual request before messaging can start. Users and lawyers can close an active conversation from My inbox.
+
+Run the rollback-only authorization test with `supabase test db` after applying the community migration.
