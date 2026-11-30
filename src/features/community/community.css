@@ -86,3 +86,16 @@
   .community-hero-mark { display: none; }
   .community-hero { grid-template-columns: 1fr; }
 }
+
+.community-preview-intro { margin: .4rem 0 .85rem; }
+.community-preview-actions { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: center; }
+.discussion-card-footer .community-preview-actions a {
+  padding: .38rem .55rem;
+  border: 1px solid var(--jr-line);
+  border-radius: .5rem;
+  font-weight: 650;
+  font-size: .88rem;
+}
+.discussion-card-footer .community-preview-actions a:hover { background: #edf6ee; border-color: #91b19f; }
+.community-preview-actions span { color: var(--jr-muted); font-weight: 500; }
+.community-starter h3 { margin-top: .7rem; font-size: 1.35rem; line-height: 1.25; }

@@ -45,3 +45,8 @@ export const readableTime = (date) => new Intl.DateTimeFormat('en-JM', {
 }).format(new Date(date));
 
 export const registerUrl = 'https://www.generallegalcouncil.org/attorneys/practising-attorneys/';
+
+export function discussionJoinState(postId, intent) {
+  const target = intent === 'comment' ? 'comment' : 'reaction';
+  return { returnTo: `/discussion/${postId}#${target}`, intent };
+}

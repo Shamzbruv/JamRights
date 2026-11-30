@@ -27,19 +27,19 @@ const Inbox = lazy(() => import('./features/community/Inbox'));
 const Lawyers = lazy(() => import('./features/community/Lawyers'));
 const Moderation = lazy(() => import('./features/community/Moderation'));
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, registerGuest = false }) {
   const { user } = useAuth();
-  const { pathname, search } = useLocation();
-  if (!user) return <Navigate to="/login" replace state={{ returnTo: pathname + search }} />;
+  const { pathname, search, hash } = useLocation();
+  if (!user) return <Navigate to={registerGuest ? '/join' : '/login'} replace state={{ returnTo: pathname + search + hash, intent: registerGuest ? 'post' : undefined }} />;
   return children;
 }
 
-function LoginRoute() {
+function LoginRoute({ registering = false }) {
   const { user } = useAuth();
   const { state } = useLocation();
   const returnTo = safeReturnPath(state?.returnTo);
   if (user) return <Navigate to={returnTo} replace />;
-  if (supabase) return <Auth returnTo={returnTo} />;
+  if (supabase) return <Auth key={registering ? 'join' : 'login'} returnTo={returnTo} intent={state?.intent} registering={registering} />;
   return (
     <div className="jr-width jr-workspace">
       <h1>Sign-in is unavailable</h1>
@@ -64,7 +64,7 @@ function AuthCallback() {
   return (
     <div className="jr-width jr-workspace">
       <h1>Sign-in could not be completed</h1>
-      <p>Try signing in again or request a new confirmation email.</p>
+      <p>Return to sign in and try again.</p>
       <Link className="jr-button" to="/login">Back to sign in</Link>
     </div>
   );
@@ -91,13 +91,14 @@ function AppLayout() {
             <Route path="/" element={<Community />} />
             <Route path="/about" element={<Landing />} />
             <Route path="/workspace" element={<ProtectedRoute><Home key={user?.id} /></ProtectedRoute>} />
-            <Route path="/discussion/new" element={<ProtectedRoute><NewDiscussion key={user?.id} /></ProtectedRoute>} />
+            <Route path="/discussion/new" element={<ProtectedRoute registerGuest><NewDiscussion key={user?.id} /></ProtectedRoute>} />
             <Route path="/discussion/inbox" element={<ProtectedRoute><Inbox key={user?.id} /></ProtectedRoute>} />
             <Route path="/discussion/moderation" element={<ProtectedRoute><Moderation key={user?.id} /></ProtectedRoute>} />
             <Route path="/discussion/:id" element={<Thread />} />
             <Route path="/lawyers" element={<Lawyers />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/login" element={<LoginRoute />} />
+            <Route path="/join" element={<LoginRoute registering />} />
             <Route path="/directory" element={<LawyerDirectory />} />
             <Route path="/lawyer/:id" element={<Navigate to="/directory" replace />} />
             <Route path="/triage" element={<Navigate to="/matters/new" replace />} />

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, HandHeart, Heart, MessageCircle, Plus, Scale, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthProvider';
-import { communityCall, readableTime, topics, useCommunity } from './community';
+import { communityCall, discussionJoinState, readableTime, topics, useCommunity } from './community';
 
 export function DataNotice({ request, children }) {
   if (request.error) {
@@ -28,7 +28,7 @@ export function Pages({ page, setPage, hasNext }) {
   );
 }
 
-export function DiscussionCard({ post }) {
+export function DiscussionCard({ post, preview = false }) {
   return (
     <article className="jr-card discussion-card">
       <div className="discussion-meta">
@@ -40,9 +40,16 @@ export function DiscussionCard({ post }) {
       <p className="discussion-preview">{post.body}</p>
       <div className="discussion-card-footer">
         <small>{post.alias} · <time dateTime={post.created_at}>{readableTime(post.created_at)}</time></small>
-        <Link to={`/discussion/${post.id}`} aria-label={`Open discussion. ${post.likes} likes and ${post.comments} comments`}>
-          <Heart size={17} aria-hidden="true" /> {post.likes}<MessageCircle size={17} aria-hidden="true" /> {post.comments}
-        </Link>
+        {preview ? (
+          <div className="community-preview-actions">
+            <Link to="/join" state={discussionJoinState(post.id, 'like')}><Heart size={17} aria-hidden="true" /> Like <span>{post.likes}</span></Link>
+            <Link to="/join" state={discussionJoinState(post.id, 'comment')}><MessageCircle size={17} aria-hidden="true" /> Comment <span>{post.comments}</span></Link>
+          </div>
+        ) : (
+          <Link to={`/discussion/${post.id}`} aria-label={`Open discussion. ${post.likes} likes and ${post.comments} comments`}>
+            <Heart size={17} aria-hidden="true" /> {post.likes}<MessageCircle size={17} aria-hidden="true" /> {post.comments}
+          </Link>
+        )}
       </div>
     </article>
   );
@@ -69,6 +76,29 @@ function Feed({ topic, mine }) {
   );
 }
 
+function CommunityPreview({ topic }) {
+  const request = useCommunity('feed', { p_topic: topic || null });
+  return (
+    <>
+      <p className="community-preview-intro">Read what people are sharing. Create a free account when you’re ready to comment, like or start a post.</p>
+      <DataNotice request={request}>
+        {request.data?.length ? (
+          <div className="community-stack">{request.data.slice(0, 3).map((post) => <DiscussionCard key={post.id} post={post} preview />)}</div>
+        ) : (
+          <article className="jr-card community-starter">
+            <span className="community-tag">Conversation starter</span>
+            <h3>What helped you handle a problem with a landlord, employer or business?</h3>
+            <p>Share a practical step that helped, or tell the community what you wish you knew at the time.</p>
+            <Link className="jr-button jr-button--outline" to="/join" state={{ intent: 'post', returnTo: '/discussion/new' }}>
+              <MessageCircle size={18} aria-hidden="true" /> Start the discussion
+            </Link>
+          </article>
+        )}
+      </DataNotice>
+    </>
+  );
+}
+
 export default function Community() {
   const [params] = useSearchParams();
   const active = params.get('topic') ?? '';
@@ -83,7 +113,9 @@ export default function Community() {
           <h1>What’s on your mind, Jamaica?</h1>
           <p>Share what happened, hear how others handled similar situations, and choose whether you’d like a lawyer to reach out privately.</p>
           <div className="jr-actions">
-            <Link className="jr-button" to="/discussion/new"><Plus size={19} aria-hidden="true" /> Start a discussion</Link>
+            <Link className="jr-button" to={user ? '/discussion/new' : '/join'}>
+              {user && <Plus size={19} aria-hidden="true" />}{user ? 'Start a discussion' : 'Join the discussion'}
+            </Link>
             <Link className="community-light-link" to="/lawyers">For lawyers <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
@@ -91,13 +123,13 @@ export default function Community() {
       </section>
       <div className="community-grid">
         <section aria-labelledby="discussion-feed">
-          <div className="community-section-title"><h2 id="discussion-feed">{mine ? 'My posts' : 'Latest discussions'}</h2>{user && <Link className="jr-text-link" to="/discussion/inbox">My inbox</Link>}</div>
-          <nav className="jr-filter-list community-filter" aria-label="Discussion topics">
+          <div className="community-section-title"><h2 id="discussion-feed">{mine ? 'My posts' : user ? 'Latest discussions' : 'A look at the discussions'}</h2>{user && <Link className="jr-text-link" to="/discussion/inbox">My inbox</Link>}</div>
+          {user && <nav className="jr-filter-list community-filter" aria-label="Discussion topics">
             <Link to="/" aria-current={topic || mine ? undefined : 'page'}>All topics</Link>
             {user && <Link to="/?mine=yes" aria-current={mine ? 'page' : undefined}>My posts</Link>}
             {Object.entries(topics).map(([id, label]) => <Link key={id} to={`/?topic=${id}`} aria-current={topic === id ? 'page' : undefined}>{label}</Link>)}
-          </nav>
-          <Feed key={mine ? 'mine' : topic} topic={topic} mine={mine} />
+          </nav>}
+          {user ? <Feed key={mine ? 'mine' : topic} topic={topic} mine={mine} /> : <CommunityPreview topic={topic} />}
         </section>
         <aside className="community-stack">
           <div className="jr-card community-rules">

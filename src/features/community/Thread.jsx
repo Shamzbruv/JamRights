@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Flag, Heart, Scale } from 'lucide-react';
 import { useAuth } from '../../context/AuthProvider';
 import { isMatterId } from '../matters/matterFields';
 import { DataNotice, Pages } from './Community';
-import { communityCall, readableTime, topics, useCommunity } from './community';
+import { communityCall, discussionJoinState, readableTime, topics, useCommunity } from './community';
 
 export default function Thread() {
   const { id } = useParams();
@@ -34,7 +34,17 @@ function ThreadContent({ post, reload, user }) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const comments = useCommunity('comments', { p_post: post.id, p_offset: page * 30 }, user?.id);
-  const signIn = { returnTo: `/discussion/${post.id}` };
+  const { hash } = useLocation();
+  const reaction = useRef(null);
+  const commentBox = useRef(null);
+  useEffect(() => {
+    if (!user) return;
+    const selected = hash === '#comment' ? commentBox.current : hash === '#reaction' ? reaction.current : null;
+    if (selected) {
+      selected.scrollIntoView({ block: 'center' });
+      selected.focus({ preventScroll: true });
+    }
+  }, [hash, user]);
   const commentId = useRef(null);
 
   async function interact(action, values = {}, message = '') {
@@ -88,10 +98,10 @@ function ThreadContent({ post, reload, user }) {
         <p className="community-body">{post.body}</p>
         <div className="jr-actions">
           {!post.hidden && (user ? (
-            <button type="button" className="jr-button jr-button--outline" aria-pressed={post.liked} disabled={busy} onClick={() => interact('like', { p_flag: !post.liked })}>
+            <button ref={reaction} type="button" className="jr-button jr-button--outline" aria-pressed={post.liked} disabled={busy} onClick={() => interact('like', { p_flag: !post.liked })}>
               <Heart size={18} fill={post.liked ? 'currentColor' : 'none'} aria-hidden="true" /> {post.liked ? 'Liked' : 'Like'} · {post.likes}
             </button>
-          ) : <Link className="jr-button jr-button--outline" to="/login" state={signIn}><Heart size={17} aria-hidden="true" /> {post.likes} · Sign in to like</Link>)}
+          ) : <Link className="jr-button jr-button--outline" to="/join" state={discussionJoinState(post.id, 'like')}><Heart size={17} aria-hidden="true" /> {post.likes} · Like</Link>)}
           {post.mine && <>
             {!post.hidden && <button type="button" className="jr-button jr-button--outline" disabled={busy} onClick={() => interact('contact', { p_flag: !post.open_to_lawyer }, 'Contact preference updated.')}>
               {post.open_to_lawyer ? 'Stop new lawyer requests' : 'Allow lawyer requests'}
@@ -111,12 +121,12 @@ function ThreadContent({ post, reload, user }) {
           <form className="jr-card jr-form" onSubmit={comment}>
             <fieldset disabled={busy}>
               <label className="jr-field">Public nickname <input name="alias" minLength={2} maxLength={32} placeholder="Community member" /></label>
-              <label className="jr-field">Your comment <textarea name="body" rows={3} required minLength={2} maxLength={1500} /></label>
+              <label className="jr-field">Your comment <textarea ref={commentBox} name="body" rows={3} required minLength={2} maxLength={1500} /></label>
               <p>Comments are public. Keep names and identifying details out.</p>
               <button className="jr-button" type="submit">Post comment</button>
             </fieldset>
           </form>
-        ) : <Link className="jr-button" to="/login" state={signIn}>Sign in to comment</Link>}
+        ) : <Link className="jr-button" to="/join" state={discussionJoinState(post.id, 'comment')}>Join to comment</Link>}
         <DataNotice request={comments}>
           <div className="community-stack">
             {comments.data?.map((entry) => (
