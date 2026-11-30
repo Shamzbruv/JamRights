@@ -34,3 +34,5 @@ on conflict do nothing;
 Moderators use `/discussion/moderation` to review reports and applications. Confirm the applicant’s identity independently and check current practising status through the [General Legal Council register](https://www.generallegalcouncil.org/attorneys/practising-attorneys/) before clicking Approve. Verification expires after 90 days or at the end of the calendar year, whichever comes first. A discussion author must invite contact and accept an individual request before messaging can start. Users and lawyers can close an active conversation from My inbox.
 
 Run the rollback-only authorization test with `supabase test db` after applying the community migration.
+
+Signed-out visitors see a short homepage preview and open the account creation screen when they choose Like or Comment. Railway sign-up uses Google. Enable `VITE_EMAIL_SIGNUP=true` only after configuring a custom SMTP provider for production confirmation emails.
