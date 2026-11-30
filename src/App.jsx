@@ -13,12 +13,19 @@ import Pricing from './pages/Pricing';
 import { MatterPage, NewMatterPage } from './features/matters/MatterPages';
 import './jamrights.css';
 import './site.css';
+import './features/community/community.css';
 
 const CategoryBrowse = lazy(() => import('./pages/CategoryBrowse'));
 const IssueDetail = lazy(() => import('./pages/IssueDetail'));
 const DailyQuizPage = lazy(() => import('./pages/DailyQuizPage'));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const Profile = lazy(() => import('./pages/Profile'));
+const Community = lazy(() => import('./features/community/Community'));
+const NewDiscussion = lazy(() => import('./features/community/Community').then((module) => ({ default: module.NewDiscussion })));
+const Thread = lazy(() => import('./features/community/Thread'));
+const Inbox = lazy(() => import('./features/community/Inbox'));
+const Lawyers = lazy(() => import('./features/community/Lawyers'));
+const Moderation = lazy(() => import('./features/community/Moderation'));
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
@@ -77,17 +84,25 @@ function AppLayout() {
     <div className="jr-shell">
       <a className="jr-skip" href="#main-content">Skip to main content</a>
       <Navigation signedIn={Boolean(user)} />
+      {pathname.startsWith('/discussion/') && <meta name="robots" content="noindex" />}
       <main id="main-content">
         <Suspense fallback={<p className="jr-width jr-workspace" role="status">Loading page…</p>}>
           <Routes>
-            <Route path="/" element={user ? <Home key={user.id} /> : <Landing />} />
+            <Route path="/" element={<Community />} />
+            <Route path="/about" element={<Landing />} />
+            <Route path="/workspace" element={<ProtectedRoute><Home key={user?.id} /></ProtectedRoute>} />
+            <Route path="/discussion/new" element={<ProtectedRoute><NewDiscussion key={user?.id} /></ProtectedRoute>} />
+            <Route path="/discussion/inbox" element={<ProtectedRoute><Inbox key={user?.id} /></ProtectedRoute>} />
+            <Route path="/discussion/moderation" element={<ProtectedRoute><Moderation key={user?.id} /></ProtectedRoute>} />
+            <Route path="/discussion/:id" element={<Thread />} />
+            <Route path="/lawyers" element={<Lawyers />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/login" element={<LoginRoute />} />
             <Route path="/directory" element={<LawyerDirectory />} />
             <Route path="/lawyer/:id" element={<Navigate to="/directory" replace />} />
             <Route path="/triage" element={<Navigate to="/matters/new" replace />} />
             <Route path="/can-i-sue" element={<Navigate to="/matters/new" replace />} />
-            <Route path="/matters" element={<ProtectedRoute><Navigate to="/" replace /></ProtectedRoute>} />
+            <Route path="/matters" element={<ProtectedRoute><Navigate to="/workspace" replace /></ProtectedRoute>} />
             <Route path="/matters/new" element={<ProtectedRoute><NewMatterPage key={user?.id} /></ProtectedRoute>} />
             <Route path="/matters/:id" element={<ProtectedRoute><MatterPage /></ProtectedRoute>} />
             <Route path="/pricing" element={<ProtectedRoute><Pricing /></ProtectedRoute>} />

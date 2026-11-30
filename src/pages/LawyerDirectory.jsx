@@ -42,7 +42,7 @@ export default function LawyerDirectory() {
   }, [hash]);
   return (
     <div className="jr-width jr-workspace">
-      <Link className="jr-back" to="/">{user ? '← My workspace' : '← JamRights'}</Link>
+      <Link className="jr-back" to={user ? "/workspace" : "/"}>{user ? '← My workspace' : '← JamRights'}</Link>
       <header className="jr-page-header">
         <h1>Find legal help in Jamaica</h1>
         <p>Go directly to the institutions that publish attorney records, legal aid contacts and court forms.</p>
